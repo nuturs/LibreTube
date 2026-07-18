@@ -37,6 +37,7 @@ import com.github.libretube.extensions.toID
 import com.github.libretube.extensions.toastFromMainDispatcher
 import com.github.libretube.helpers.ImageHelper
 import com.github.libretube.helpers.NavigationHelper
+import com.github.libretube.helpers.PlayerHelper
 import com.github.libretube.helpers.PreferenceHelper
 import com.github.libretube.parcelable.PlayerData
 import com.github.libretube.ui.adapters.PlaylistAdapter
@@ -253,7 +254,9 @@ class PlaylistFragment : DynamicLayoutManagerFragment(R.layout.fragment_playlist
                 binding.playAll.isGone = true
             } else {
                 binding.playAll.setOnClickListener {
-                    startVideoItemPlayback(getSortedVideos().first().item)
+                    val queue = getSortedVideos().map { it.item }
+                    PlayingQueue.add(*queue.toTypedArray())
+                    startVideoItemPlayback(queue.first())
                 }
             }
 
@@ -280,8 +283,7 @@ class PlaylistFragment : DynamicLayoutManagerFragment(R.layout.fragment_playlist
                     binding.bookmark.text = getString(R.string.shuffle)
                     binding.bookmark.setOnClickListener {
                         val queue = playlistFeed.shuffled()
-                        PlayingQueue.setStreams(queue)
-
+                        PlayingQueue.add(*queue.toTypedArray())
                         navigateVideo(queue.firstOrNull() ?: return@setOnClickListener)
                     }
                 }
@@ -314,7 +316,7 @@ class PlaylistFragment : DynamicLayoutManagerFragment(R.layout.fragment_playlist
             requireContext(),
             playerData = PlayerData(
                 streamItem.url!!.toID(),
-                playlistId = playlistId,
+                playlistId = if (PlayerHelper.autoInsertRelatedVideos) playlistId else null,
                 keepQueue = true
             )
         )
@@ -322,10 +324,6 @@ class PlaylistFragment : DynamicLayoutManagerFragment(R.layout.fragment_playlist
 
     private fun startVideoItemPlayback(streamItem: StreamItem) {
         if (playlistFeed.isEmpty()) return
-
-        val sortedStreams = getSortedVideos()
-        PlayingQueue.setStreams(sortedStreams.map { it.item })
-
         navigateVideo(streamItem)
     }
 
