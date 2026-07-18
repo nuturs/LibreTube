@@ -64,7 +64,6 @@ object NavigationHelper {
             if (playerData.isOffline != isOffline || playerData.videoId == null) return@runOnPlayerFragment false
 
             try {
-                PlayingQueue.clearAfterCurrent()
                 this.playNextVideo(playerData.videoId.toID())
 
                 if (audioOnlyPlayerRequested) {
@@ -89,7 +88,6 @@ object NavigationHelper {
             // otherwise, recreate the player
             if (playerData.isOffline != isOffline || playerData.videoId == null) return@runOnAudioPlayerFragment false
 
-            PlayingQueue.clearAfterCurrent()
             this.playNextVideo(playerData.videoId.toID())
 
             if (!audioOnlyPlayerRequested && !audioOnlyMode) {
